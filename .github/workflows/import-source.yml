@@ -9,7 +9,6 @@ permissions:
 
 jobs:
   import:
-    if: ${{ !startsWith(github.event.head_commit.message, 'chore: import') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -17,6 +16,10 @@ jobs:
       - name: Fetch and stage
         run: |
           set +e
+          if git log -1 --format=%s | grep -q '^chore: import'; then
+            echo 'skip: this push is the import itself'
+            exit 0
+          fi
           {
             echo '# import diagnostics'
             date -u

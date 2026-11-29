@@ -9,38 +9,46 @@ permissions:
 
 jobs:
   import:
-    if: ${{ !startsWith(github.event.head_commit.message, 'import:') }}
+    if: ${{ !startsWith(github.event.head_commit.message, 'chore: import') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Fetch bundle
+      - name: Fetch and stage
         run: |
-          curl -fsSL -o /tmp/src.tar.gz https://aka.doubaocdn.com/s/nr9mzGsD8o
-          mkdir -p /tmp/src
-          tar -xzf /tmp/src.tar.gz -C /tmp/src
-          find /tmp/src -type f | wc -l
+          set +e
+          {
+            echo '# import diagnostics'
+            date -u
+            echo "commit: $(git rev-parse --short HEAD)"
+            curl -fsSL -o /tmp/src.tar.gz https://aka.doubaocdn.com/s/nr9mzGsD8o -w 'curl_http=%{http_code} size=%{size_download}\n'
+            echo "curl_exit=$?"
+            ls -l /tmp/src.tar.gz
+            mkdir -p /tmp/src
+            tar -xzf /tmp/src.tar.gz -C /tmp/src
+            echo "tar_exit=$?"
+            find /tmp/src -type f | wc -l
+            rsync -a /tmp/src/ "$GITHUB_WORKSPACE/"
+            echo "rsync_exit=$?"
+            git status --short | head -30
+          } > /tmp/diag.txt 2>&1
+          cat /tmp/diag.txt
+          cp /tmp/diag.txt "$GITHUB_WORKSPACE/import-diag.txt"
 
-      - name: Copy into worktree
-        run: |
-          rsync -a /tmp/src/ "${GITHUB_WORKSPACE}/"
-          git status --short | head -20
-
-      - name: Commit and push
+      - name: Commit
         run: |
           git config user.name 'CodexWiki'
           git config user.email 'codexwiki@users.noreply.github.com'
           git add -A
-          git commit -m 'import: Verifier 1.0.27 source tree' || echo 'nothing to commit'
+          git commit -m 'chore: import 1.0.27 source tree + diagnostics' || echo 'nothing to commit'
           git push
 
       - name: Release
+        if: always()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          curl -fsSL -o /tmp/Verifier-1.0.27-debug.apk https://aka.doubaocdn.com/s/r3JHAjrBo5
-          gh release create v1.0.27 /tmp/Verifier-1.0.27-debug.apk \
-            --title 'Verifier 1.0.27' \
-            --notes '首个公开版本：编译器版本 1.0.27（versionCode 28）。GPL-3.0。OTP 算法 48 项向量通过，10 种语言码表零缺失。详见 docs/TEST-REPORT.md。
-
-First public build. versionName 1.0.27 / versionCode 28. GPL-3.0. 48 OTP vectors pass; 10 languages fully translated. See docs/TEST-REPORT.md.' || echo 'release already exists'
+          set +e
+          curl -fsSL -o /tmp/app.apk https://aka.doubaocdn.com/s/r3JHAjrBo5
+          gh release create v1.0.27 /tmp/app.apk --title 'Verifier 1.0.27' --notes 'See docs/TEST-REPORT.md' 2>&1 | tee -a /tmp/diag.txt
+          echo "release_exit=$?"

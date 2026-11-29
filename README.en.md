@@ -1,5 +1,7 @@
 # Verifier
 
+[中文 README](README.md) · [Test Report / 测试报告](docs/TEST-REPORT.md) · [Changelog](CHANGELOG.md)
+
 A native Android two-factor authenticator (2FA / OTP) built with Kotlin and Jetpack Compose. Feature set tracks Aegis and Stratum (formerly Authenticator Pro), and the app is **fully offline**: it does not request the `INTERNET` permission, secrets live only in a locally encrypted vault, and nothing is ever uploaded.
 
 [中文说明](README.md)
@@ -31,7 +33,7 @@ Create your own keystore and copy `keystore.properties.example` to `keystore.pro
 ## Layout
 
 ```
-app/src/main/kotlin/com/verifier/
+app/src/main/kotlin/com/totp/project/
 ├── otp/        algorithms, URI parsing, Aegis interop, QR export, CSV import
 ├── data/       encrypted vault store, import/export/merge policy
 ├── security/   crypto primitives, biometrics, settings persistence

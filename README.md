@@ -2,7 +2,7 @@
 
 Android 原生（Kotlin + Jetpack Compose）双因素验证器（2FA / OTP）。功能对标 Aegis、Stratum（原 Authenticator Pro），**完全离线**：不申请网络权限，密钥只存在本机加密保险库里，任何数据都不会被上传。
 
-[English README](README.en.md)
+[English README](README.en.md) · [测试报告 / Test Report](docs/TEST-REPORT.md) · [更新日志](CHANGELOG.md)
 
 ## 功能
 
@@ -87,7 +87,7 @@ keytool -genkeypair -v -keystore verifier-release.jks -alias verifier \
 ## 代码结构
 
 ```
-app/src/main/kotlin/com/verifier/
+app/src/main/kotlin/com/totp/project/
 ├── VerifierApp.kt          应用初始化、崩溃捕获
 ├── MainActivity.kt         FragmentActivity、requestCode 转发、崩溃报告页
 ├── ShareImportActivity.kt  接收系统分享
@@ -103,7 +103,7 @@ app/src/main/kotlin/com/verifier/
 
 ## 版本
 
-1.0.23 · minSdk 24 · targetSdk 35 · 详见 [CHANGELOG.md](CHANGELOG.md)
+1.0.27 · minSdk 24 · targetSdk 35 · 详见 [CHANGELOG.md](CHANGELOG.md)
 
 ## 许可
 

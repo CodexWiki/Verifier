@@ -6,7 +6,6 @@ on:
 
 permissions:
   contents: write
-  issues: write
 
 jobs:
   import:
@@ -21,40 +20,19 @@ jobs:
           set +e
           if git log -1 --format=%s | grep -q '^chore: import'; then
             echo 'skip: this push is the import itself'
-            echo 'skipped' > /tmp/gitlog.txt
             exit 0
           fi
-          {
-            date -u
-            echo "head: $(git rev-parse --short HEAD)"
-            curl -fsSL -o /tmp/src.tar.gz https://aka.doubaocdn.com/s/nr9mzGsD8o -w 'curl_http=%{http_code} size=%{size_download}\n'
-            echo "curl_exit=$?"
-            mkdir -p /tmp/src
-            tar -xzf /tmp/src.tar.gz -C /tmp/src
-            echo "tar_exit=$?"
-            rsync -a --exclude '.github/workflows/' /tmp/src/ "$GITHUB_WORKSPACE/"
-            echo "rsync_exit=$?"
-            git status --short | head -40
-          } > /tmp/gitlog.txt 2>&1
-          cat /tmp/gitlog.txt
-          cp /tmp/gitlog.txt "$GITHUB_WORKSPACE/import-diag.txt"
+          curl -fsSL -o /tmp/src.tar.gz https://aka.doubaocdn.com/s/7s9zf6kZnI
+          echo "curl_exit=$?"
+          mkdir -p /tmp/src
+          tar -xzf /tmp/src.tar.gz -C /tmp/src
+          rsync -a --exclude '.github/workflows/' /tmp/src/ "$GITHUB_WORKSPACE/"
+          git status --short | head -20
 
       - name: Commit
         run: |
-          set +e
-          if [ "$(cat /tmp/gitlog.txt)" = 'skipped' ]; then exit 0; fi
           git config user.name 'CodexWiki'
           git config user.email 'codexwiki@users.noreply.github.com'
           git add -A
-          git commit -m 'chore: import 1.0.27 source tree' >> /tmp/gitlog.txt 2>&1; echo "commit_exit=$?" >> /tmp/gitlog.txt
-          git push >> /tmp/gitlog.txt 2>&1; echo "push_exit=$?" >> /tmp/gitlog.txt
-          tail -30 /tmp/gitlog.txt
-
-      - name: Report
-        if: always()
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set +e
-          python3 -c "import json,io; io.open('/tmp/body.json','w').write(json.dumps({'title':'ci diag','body':io.open('/tmp/gitlog.txt').read()[:40000]}))"
-          gh api -X POST /repos/CodexWiki/Verifier/issues --input /tmp/body.json
+          git commit -m 'chore: import 1.0.27 docs + source' || echo 'nothing to commit'
+          git push

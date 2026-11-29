@@ -1,1 +1,22 @@
-placeholder — written by CI
+Sun Nov 29 10:36:06 UTC 2026
+head: 5e5ad82
+curl_http=200 size=471532
+curl_exit=0
+tar_exit=0
+rsync_exit=0
+ M README.md
+?? .gitignore
+?? CHANGELOG.md
+?? CONTRIBUTING.md
+?? LICENSE
+?? README.en.md
+?? app/
+?? build.gradle.kts
+?? docs/
+?? gradle.properties
+?? gradle/
+?? gradlew
+?? gradlew.bat
+?? keystore.properties.example
+?? scripts/
+?? settings.gradle.kts

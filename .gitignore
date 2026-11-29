@@ -1,0 +1,33 @@
+# Gradle / Android build output
+.gradle/
+build/
+app/build/
+.kotlin/
+captures/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+
+# IDE
+.idea/
+*.iml
+.vscode/
+local.properties
+
+# Signing material — never commit
+keystore.properties
+*.jks
+*.keystore
+*.p12
+
+# R8 / ProGuard output (kept locally for crash deobfuscation)
+mapping.txt
+seeds.txt
+usage.txt
+
+# OS / misc
+.DS_Store
+Thumbs.db
+*.log
